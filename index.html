@@ -1,32 +1,711 @@
 <!DOCTYPE html>
 <html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Mi Portafolio</title>
-    <style>
-      body {
-        font-family: system-ui, sans-serif;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        min-height: 100vh;
-        margin: 0;
-        background-color: #0f172a;
-        color: #f8fafc;
-      }
-      .box {
-        text-align: center;
-        padding: 2rem;
-        border: 1px solid #334155;
-        border-radius: 12px;
-      }
-    </style>
-  </head>
-  <body>
-    <div class="box">
-      <h1>¡Hola, mundo! 🚀</h1>
-      <p>Mi portafolio está en construcción.</p>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gerardo Lopez Arauz — Licenciado en Diseño Digital (Full stack)</title>
+  <meta name="description" content="Portafolio personal de Gerardo Lopez Arauz, Licenciado en Diseño Digital (Full stack): branding, edición y motion graphics, flujos con IA en ComfyUI, ilustración, diseño vectorial y fotografía.">
+  <meta name="theme-color" content="#080E1A">
+
+  <!-- Open Graph / Compartir -->
+  <meta property="og:title" content="Gerardo Lopez Arauz — Portafolio de Diseño Digital">
+  <meta property="og:description" content="Identidad visual, motion graphics, IA generativa con ComfyUI, ilustración, diseño vectorial y fotografía.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/img/perfil/perfil.jpeg">
+
+  <!-- Favicon SVG minimalista -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23080E1A'/%3E%3Cpath d='M32 10 L52 21.5 V42.5 L32 54 L12 42.5 V21.5 Z' fill='none' stroke='%232CEAA3' stroke-width='2.5'/%3E%3Ctext x='32' y='38' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='20' fill='%23F1F5F9'%3EGL%3C/text%3E%3C/svg%3E">
+
+  <!-- Google Fonts: Space Grotesk (600, 700) & Roboto (300, 400, 500) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+
+  <!-- Estilos principales -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Enlace de accesibilidad para saltar al contenido principal -->
+  <a href="#inicio" class="skip-link">Saltar al contenido principal</a>
+
+  <!-- Retícula geométrica/poligonal fija de fondo (SVG inline de baja opacidad) -->
+  <div class="bg-architecture" aria-hidden="true">
+    <svg class="bg-architecture__svg" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+      <defs>
+        <!-- Retícula arquitectónica + geometría poligonal sutil estilo Zonnan -->
+        <pattern id="zonai-grid" width="120" height="120" patternUnits="userSpaceOnUse">
+          <!-- Retícula base -->
+          <path d="M 120 0 L 0 0 0 120" fill="none" stroke="#1A2B47" stroke-width="0.9"/>
+          <!-- Sub-retícula sutil -->
+          <path d="M 60 0 L 60 120 M 0 60 L 120 60" fill="none" stroke="#1A2B47" stroke-width="0.4" stroke-dasharray="2 6"/>
+          <!-- Octágono / rombo geométrico en intersección -->
+          <polygon points="60,44 76,60 60,76 44,60" fill="none" stroke="#1A2B47" stroke-width="0.7"/>
+          <!-- Nodos de cruce arquitectónico -->
+          <circle cx="0" cy="0" r="1.5" fill="#2CEAA3" fill-opacity="0.28"/>
+          <circle cx="60" cy="60" r="1.2" fill="#D4B46A" fill-opacity="0.28"/>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#zonai-grid)"/>
+    </svg>
+    <div class="bg-architecture__vignette"></div>
+  </div>
+
+  <!-- =====================================================================
+       NAVEGACIÓN SUPERIOR FIJA (STICKY)
+       ===================================================================== -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="#inicio" class="brand" aria-label="Gerardo Lopez Arauz — Inicio">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+            <polygon points="18,2 32,10 32,26 18,34 4,26 4,10" stroke="url(#brand-grad)" stroke-width="1.6"/>
+            <polygon points="18,8 26.5,13 26.5,23 18,28 9.5,23 9.5,13" stroke="#D4B46A" stroke-opacity="0.55" stroke-width="0.9"/>
+            <circle cx="18" cy="18" r="2.6" fill="#2CEAA3"/>
+            <defs>
+              <linearGradient id="brand-grad" x1="4" y1="2" x2="32" y2="34" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#2CEAA3"/>
+                <stop offset="1" stop-color="#00B8D9"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand__text">
+          <span class="brand__name">Gerardo Lopez</span>
+          <span class="brand__role">Diseño Digital</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" id="main-nav" aria-label="Navegación principal">
+        <ul class="nav-list">
+          <li><a href="#inicio" class="nav-link is-active">Inicio</a></li>
+          <li><a href="#branding" class="nav-link">Branding</a></li>
+          <li><a href="#video-motion" class="nav-link">Video &amp; Motion</a></li>
+          <li><a href="#ia-comfyui" class="nav-link">IA / ComfyUI</a></li>
+          <li><a href="#galeria" class="nav-link">Galería</a></li>
+          <li><a href="#contacto" class="nav-link">Contacto</a></li>
+        </ul>
+        <a
+          href="assets/docs/gerardo_lopez_arauz_cv.pdf"
+          class="btn btn--cv nav-cv"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Abrir currículum vitae en PDF en una nueva pestaña"
+        >
+          <svg class="icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="12" y1="18" x2="12" y2="12"/>
+            <polyline points="9 15 12 18 15 15"/>
+          </svg>
+          <span>Ver CV</span>
+        </a>
+      </nav>
+
+      <!-- Botón menú hamburguesa (móvil) -->
+      <button
+        type="button"
+        class="nav-toggle"
+        id="nav-toggle"
+        aria-expanded="false"
+        aria-controls="main-nav"
+        aria-label="Abrir menú de navegación"
+      >
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+      </button>
     </div>
-  </body>
+  </header>
+
+  <main id="main-content">
+    <!-- ===================================================================
+         PORTADA / HERO
+         =================================================================== -->
+    <section id="inicio" class="hero" aria-labelledby="hero-title">
+      <!-- Espiral / onda paramétrica exclusiva del Hero -->
+      <canvas id="hero-parametric-canvas" class="hero__canvas" aria-hidden="true"></canvas>
+
+      <div class="container hero__container">
+        <div class="hero__layout">
+          <!-- Foto de perfil a la izquierda en marco circular luminoso aqua -->
+          <div class="hero__avatar-wrap reveal">
+            <div class="hero__avatar-ring">
+              <div class="hero__avatar-orbit" aria-hidden="true"></div>
+              <img
+                src="assets/img/perfil/perfil.jpeg"
+                alt="Retrato profesional de Gerardo Lopez Arauz"
+                width="320"
+                height="320"
+                class="hero__avatar-img"
+                fetchpriority="high"
+                decoding="async"
+              >
+            </div>
+          </div>
+
+          <!-- Información principal a la derecha -->
+          <div class="hero__content reveal">
+            <div class="hero__eyebrow">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span>PORTAFOLIO PROFESIONAL</span>
+            </div>
+
+            <h1 id="hero-title" class="hero__title">Gerardo Lopez Arauz</h1>
+
+            <p class="hero__subtitle">Licenciado en Diseño Digital (Full stack)</p>
+
+            <p class="hero__description">
+              Especialista en diseño digital integral, combinando identidad visual, ilustración,
+              motion graphics y flujos de trabajo con inteligencia artificial generativa para crear
+              experiencias visuales precisas y contemporáneas.
+            </p>
+
+            <div class="hero__actions">
+              <a href="#contacto" class="btn btn--primary">
+                <span>Contactarme</span>
+                <svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12"/>
+                  <polyline points="12 5 19 12 12 19"/>
+                </svg>
+              </a>
+              <a
+                href="assets/docs/gerardo_lopez_arauz_cv.pdf"
+                class="btn btn--secondary"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                  <line x1="16" y1="13" x2="8" y2="13"/>
+                  <line x1="16" y1="17" x2="8" y2="17"/>
+                </svg>
+                <span>Ver CV</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Indicador discreto de scroll -->
+        <a href="#branding" class="hero__scroll-cue" aria-label="Desplazarse a la sección de Branding">
+          <span class="hero__scroll-line" aria-hidden="true"></span>
+          <span class="hero__scroll-label">Explorar obra</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECCIÓN 01: BRANDING E IDENTIDAD VISUAL
+         Sin textos descriptivos extra ni fondos/bordes que alteren transparencia
+         =================================================================== -->
+    <section id="branding" class="section section--branding" aria-labelledby="branding-title">
+      <div class="container container--wide">
+        <header class="section-header reveal">
+          <span class="section-tag">01 // IDENTIDAD VISUAL</span>
+          <h2 id="branding-title" class="section-title">Branding e Identidad Visual</h2>
+        </header>
+
+        <div class="branding-stack">
+          <figure class="branding-piece reveal">
+            <button
+              type="button"
+              class="branding-trigger"
+              data-lightbox-src="assets/img/branding/kitsune_presentacion.png"
+              data-lightbox-alt="Kitsune Noodle Bar — Presentación y dirección de marca"
+              data-lightbox-caption="Kitsune Noodle Bar — Presentación y dirección de diseño"
+              data-lightbox-zoomable="true"
+              aria-label="Ampliar lámina de presentación Kitsune Noodle Bar en pantalla completa"
+            >
+              <img
+                src="assets/img/branding/kitsune_presentacion.png"
+                alt="Kitsune Noodle Bar — Presentación y dirección de marca"
+                width="2560"
+                height="1440"
+                loading="lazy"
+                decoding="async"
+                class="branding-piece__img"
+              >
+              <span class="media-zoom-hint" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="7"/>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                  <line x1="11" y1="8" x2="11" y2="14"/>
+                  <line x1="8" y1="11" x2="14" y2="11"/>
+                </svg>
+                Ampliar lámina
+              </span>
+            </button>
+          </figure>
+
+          <figure class="branding-piece reveal">
+            <button
+              type="button"
+              class="branding-trigger"
+              data-lightbox-src="assets/img/branding/kitsune_branding.png"
+              data-lightbox-alt="Kitsune Noodle Bar — Sistema de identidad, tipografía, paleta y aplicaciones"
+              data-lightbox-caption="Kitsune Noodle Bar — Sistema visual y aplicaciones"
+              data-lightbox-zoomable="true"
+              aria-label="Ampliar lámina de sistema de branding Kitsune Noodle Bar en pantalla completa"
+            >
+              <img
+                src="assets/img/branding/kitsune_branding.png"
+                alt="Kitsune Noodle Bar — Sistema de identidad, tipografía, paleta y aplicaciones"
+                width="2560"
+                height="1440"
+                loading="lazy"
+                decoding="async"
+                class="branding-piece__img"
+              >
+              <span class="media-zoom-hint" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="7"/>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                  <line x1="11" y1="8" x2="11" y2="14"/>
+                  <line x1="8" y1="11" x2="14" y2="11"/>
+                </svg>
+                Ampliar lámina
+              </span>
+            </button>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECCIÓN 02: VIDEO & MOTION GRAPHICS
+         =================================================================== -->
+    <section id="video-motion" class="section section--video" aria-labelledby="video-title">
+      <div class="container">
+        <header class="section-header reveal">
+          <span class="section-tag">02 // AUDIOVISUAL</span>
+          <h2 id="video-title" class="section-title">Video &amp; Motion Graphics</h2>
+          <p class="section-lead">
+            Demo reel con una selección de edición, composición y motion graphics desarrollados en
+            After Effects, Premiere Pro y DaVinci Resolve.
+          </p>
+        </header>
+
+        <div class="media-frame media-frame--video reveal">
+          <div class="video-responsive">
+            <iframe
+              src="https://www.youtube.com/embed/nh1ork1vnqE"
+              title="Demo Reel — Edición y Motion Graphics"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen
+            ></iframe>
+          </div>
+        </div>
+
+        <p class="video-fallback reveal">
+          <a
+            href="https://youtu.be/nh1ork1vnqE"
+            class="video-fallback__link"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>¿Problemas para reproducir? Ver directamente en YouTube</span>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+              <polyline points="15 3 21 3 21 9"/>
+              <line x1="10" y1="14" x2="21" y2="3"/>
+            </svg>
+          </a>
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECCIÓN 03: INTELIGENCIA ARTIFICIAL & COMFYUI
+         =================================================================== -->
+    <section id="ia-comfyui" class="section section--comfy" aria-labelledby="comfy-title">
+      <div class="container container--wide">
+        <header class="section-header reveal">
+          <span class="section-tag">03 // IA GENERATIVA</span>
+          <h2 id="comfy-title" class="section-title">Inteligencia Artificial &amp; ComfyUI</h2>
+          <p class="section-lead">
+            Desarrollo de flujos modulares en ComfyUI para generación, control estructural y
+            posprocesamiento visual con máxima consistencia.
+          </p>
+        </header>
+
+        <!-- Protagonista: Workflow completo en ancho completo con lightbox + zoom -->
+        <div class="comfy-workflow reveal">
+          <div class="comfy-workflow__bar">
+            <div class="comfy-workflow__meta">
+              <span class="meta-badge">WORKFLOW NODAL</span>
+              <span class="comfy-workflow__title">Arquitectura del flujo en ComfyUI</span>
+            </div>
+            <span class="comfy-workflow__hint">Haz clic para ampliar e inspeccionar los nodos</span>
+          </div>
+
+          <button
+            type="button"
+            class="comfy-workflow__trigger"
+            data-lightbox-src="assets/img/comfy/comfy_workflow.png"
+            data-lightbox-alt="Flujo de trabajo nodal en ComfyUI con Qwen Image 2.1 para edición controlada de vestuario"
+            data-lightbox-caption="ComfyUI — Flujo nodal completo (clic en la imagen o botón de zoom para leer los parámetros)"
+            data-lightbox-zoomable="true"
+            aria-label="Abrir flujo de trabajo ComfyUI en pantalla completa con zoom"
+          >
+            <img
+              src="assets/img/comfy/comfy_workflow.png"
+              alt="Flujo de trabajo nodal en ComfyUI con Qwen Image 2.1 para edición controlada de vestuario"
+              width="2560"
+              height="1440"
+              loading="lazy"
+              decoding="async"
+              class="comfy-workflow__img"
+            >
+            <span class="media-zoom-hint" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                <line x1="11" y1="8" x2="11" y2="14"/>
+                <line x1="8" y1="11" x2="14" y2="11"/>
+              </svg>
+              Inspeccionar nodos
+            </span>
+          </button>
+        </div>
+
+        <!-- Bloque complementario destacado: Comparador interactivo Antes / Después -->
+        <div class="comfy-compare-card reveal">
+          <div class="comfy-compare-card__stage">
+            <div
+              class="ba-slider"
+              id="comfy-ba-slider"
+              style="--pos: 50%;"
+              aria-label="Comparador interactivo Antes y Después del resultado en ComfyUI"
+            >
+              <!-- Capa base (Derecha): Después -->
+              <img
+                src="assets/img/comfy/comfy_2.png"
+                alt="Resultado procesado con ComfyUI (Después)"
+                width="896"
+                height="1152"
+                loading="lazy"
+                decoding="async"
+                class="ba-slider__img ba-slider__img--after"
+                draggable="false"
+              >
+
+              <!-- Capa recortada dinámicamente (Izquierda): Antes -->
+              <img
+                src="assets/img/comfy/comfy_1.png"
+                alt="Imagen de referencia original (Antes)"
+                width="896"
+                height="1152"
+                loading="lazy"
+                decoding="async"
+                class="ba-slider__img ba-slider__img--before"
+                draggable="false"
+              >
+
+              <!-- Etiquetas discretas -->
+              <span class="ba-slider__label ba-slider__label--before" id="ba-label-before">Antes</span>
+              <span class="ba-slider__label ba-slider__label--after" id="ba-label-after">Después</span>
+
+              <!-- Línea divisoria y tirador accesible -->
+              <div class="ba-slider__divider" aria-hidden="true"></div>
+              <button
+                type="button"
+                class="ba-slider__handle"
+                id="comfy-ba-handle"
+                role="slider"
+                aria-label="Deslizador de comparación Antes y Después"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="50"
+                aria-valuetext="50% Antes, 50% Después"
+              >
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="9 18 3 12 9 6"/>
+                  <polyline points="15 6 21 12 15 18"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="comfy-compare-card__info">
+            <span class="meta-badge meta-badge--gold">COMPARACIÓN EN TIEMPO REAL</span>
+            <h3 class="comfy-compare-card__title">Consistencia estructural e iluminación</h3>
+            <p class="comfy-compare-card__desc">
+              Desliza la línea central con el cursor, el dedo o las teclas de dirección para
+              comparar la imagen original frente al resultado generado, preservando identidad,
+              postura, dirección de luz y textura textil.
+            </p>
+
+            <div class="ba-presets" role="group" aria-label="Posiciones rápidas del comparador">
+              <button type="button" class="ba-preset-btn" data-ba-pos="100">Ver Antes</button>
+              <button type="button" class="ba-preset-btn is-active" data-ba-pos="50">50 / 50</button>
+              <button type="button" class="ba-preset-btn" data-ba-pos="0">Ver Después</button>
+            </div>
+
+            <dl class="comfy-specs">
+              <div class="comfy-specs__item">
+                <dt>Control</dt>
+                <dd>Edición condicionada por referencia</dd>
+              </div>
+              <div class="comfy-specs__item">
+                <dt>Resolución</dt>
+                <dd>896 × 1152 px</dd>
+              </div>
+              <div class="comfy-specs__item">
+                <dt>Preservación</dt>
+                <dd>Rostro, fondo e iluminación original</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECCIÓN 04: GALERÍA DE PROYECTOS CON FILTROS INTERACTIVOS
+         =================================================================== -->
+    <section id="galeria" class="section section--gallery" aria-labelledby="gallery-title">
+      <div class="container container--wide">
+        <header class="section-header reveal">
+          <span class="section-tag">04 // EXPLORACIÓN VISUAL</span>
+          <h2 id="gallery-title" class="section-title">Galería de Proyectos</h2>
+          <p class="section-lead">
+            Exploración visual en distintas disciplinas digitales: ilustración, diseño vectorial,
+            fotografía y piezas experimentales.
+          </p>
+        </header>
+
+        <!-- Barra de filtros interactivos -->
+        <div class="gallery-filters reveal" role="tablist" aria-label="Filtrar proyectos por categoría">
+          <button type="button" class="filter-btn is-active" role="tab" aria-selected="true" data-filter="todos">
+            Todos <span class="filter-btn__count" data-count-for="todos"></span>
+          </button>
+          <button type="button" class="filter-btn" role="tab" aria-selected="false" data-filter="ilustracion">
+            Ilustración <span class="filter-btn__count" data-count-for="ilustracion"></span>
+          </button>
+          <button type="button" class="filter-btn" role="tab" aria-selected="false" data-filter="vectorial">
+            Vectorial <span class="filter-btn__count" data-count-for="vectorial"></span>
+          </button>
+          <button type="button" class="filter-btn" role="tab" aria-selected="false" data-filter="fotos">
+            Fotografía <span class="filter-btn__count" data-count-for="fotos"></span>
+          </button>
+          <button type="button" class="filter-btn" role="tab" aria-selected="false" data-filter="otros">
+            Otros <span class="filter-btn__count" data-count-for="otros"></span>
+          </button>
+        </div>
+
+        <!-- Grid dinámico poblado desde js/main.js con las rutas reales -->
+        <div class="gallery-grid" id="gallery-grid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECCIÓN 05: CONTACTO
+         =================================================================== -->
+    <section id="contacto" class="section section--contact" aria-labelledby="contact-title">
+      <div class="container">
+        <div class="contact-panel reveal">
+          <header class="section-header section-header--compact">
+            <span class="section-tag">05 // CONEXIÓN DIRECTA</span>
+            <h2 id="contact-title" class="section-title">Contacto</h2>
+            <p class="section-lead">
+              ¿Tienes un proyecto en mente o buscas integrar diseño digital, motion e IA en tu
+              equipo? Hablemos directamente.
+            </p>
+          </header>
+
+          <div class="contact-grid">
+            <!-- Tarjeta Teléfono / WhatsApp -->
+            <div class="contact-card">
+              <div class="contact-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                </svg>
+              </div>
+              <div class="contact-card__body">
+                <span class="contact-card__label">Teléfono / WhatsApp</span>
+                <a href="tel:+525566323031" class="contact-card__value">+52 55 6632 3031</a>
+                <div class="contact-card__actions">
+                  <a href="tel:+525566323031" class="chip-action">Llamar ahora</a>
+                  <a
+                    href="https://wa.me/525566323031"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="chip-action"
+                  >
+                    Abrir WhatsApp
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tarjeta Correo electrónico -->
+            <div class="contact-card">
+              <div class="contact-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="4" width="20" height="16" rx="2"/>
+                  <polyline points="22 6 12 13 2 6"/>
+                </svg>
+              </div>
+              <div class="contact-card__body">
+                <span class="contact-card__label">Correo electrónico</span>
+                <a href="mailto:gerardo4920arauz@gmail.com" class="contact-card__value">
+                  gerardo4920arauz@gmail.com
+                </a>
+                <div class="contact-card__actions">
+                  <a href="mailto:gerardo4920arauz@gmail.com" class="chip-action">Enviar correo</a>
+                  <button
+                    type="button"
+                    class="chip-action chip-action--copy"
+                    id="copy-email-btn"
+                    data-email="gerardo4920arauz@gmail.com"
+                    aria-live="polite"
+                  >
+                    <svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                    </svg>
+                    <span class="copy-label">Copiar correo</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Acceso directo al CV -->
+          <div class="contact-cv-bar">
+            <div class="contact-cv-bar__text">
+              <span class="meta-badge meta-badge--gold">DOCUMENTO PDF</span>
+              <p>Consulta mi trayectoria académica, herramientas y experiencia profesional completa.</p>
+            </div>
+            <a
+              href="assets/docs/gerardo_lopez_arauz_cv.pdf"
+              class="btn btn--primary"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="12" y1="18" x2="12" y2="12"/>
+                <polyline points="9 15 12 18 15 15"/>
+              </svg>
+              <span>Ver / Descargar CV</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       PIE DE PÁGINA
+       ===================================================================== -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="footer-brand__name">Gerardo Lopez Arauz</span>
+        <span class="footer-brand__sep" aria-hidden="true">/</span>
+        <span class="footer-brand__sub">Licenciado en Diseño Digital (Full stack)</span>
+      </div>
+      <div class="footer-meta">
+        <span>&copy; <span id="footer-year">2026</span> Todos los derechos reservados</span>
+        <a href="#inicio" class="footer-top-link" aria-label="Volver al inicio">
+          <span>Subir</span>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="19" x2="12" y2="5"/>
+            <polyline points="5 12 12 5 19 12"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       LIGHTBOX MODAL UNIVERSAL (Branding, ComfyUI Workflow y Galería)
+       Soporta zoom interactivo, navegación teclado y cierre con Esc / clic fuera
+       ===================================================================== -->
+  <div
+    class="lightbox"
+    id="lightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="lightbox-caption"
+    hidden
+  >
+    <div class="lightbox__backdrop" data-lightbox-close></div>
+
+    <div class="lightbox__chrome">
+      <div class="lightbox__top">
+        <div class="lightbox__meta">
+          <span class="lightbox__counter" id="lightbox-counter"></span>
+          <p class="lightbox__caption" id="lightbox-caption"></p>
+        </div>
+        <div class="lightbox__controls">
+          <button
+            type="button"
+            class="lightbox__btn"
+            id="lightbox-zoom"
+            aria-label="Alternar zoom en la imagen"
+            aria-pressed="false"
+            title="Acercar / alejar (Z)"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              <line x1="11" y1="8" x2="11" y2="14"/>
+              <line x1="8" y1="11" x2="14" y2="11"/>
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="lightbox__btn lightbox__btn--close"
+            id="lightbox-close"
+            data-lightbox-close
+            aria-label="Cerrar visor de imagen"
+            title="Cerrar (Esc)"
+          >
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="lightbox__stage" id="lightbox-stage">
+        <button
+          type="button"
+          class="lightbox__nav lightbox__nav--prev"
+          id="lightbox-prev"
+          aria-label="Imagen anterior"
+          hidden
+        >
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+        </button>
+
+        <div class="lightbox__viewport" id="lightbox-viewport">
+          <img src="" alt="" id="lightbox-img" class="lightbox__img">
+        </div>
+
+        <button
+          type="button"
+          class="lightbox__nav lightbox__nav--next"
+          id="lightbox-next"
+          aria-label="Imagen siguiente"
+          hidden
+        >
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript puro -->
+  <script src="js/main.js" defer></script>
+</body>
 </html>
