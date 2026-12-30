@@ -1,5 +1,5 @@
 /**
- * Portafolio Personal — Gerardo Lopez Arauz
+ * Portafolio Personal — Gerardo López Arauz
  * JavaScript puro (sin frameworks ni dependencias externas)
  *
  * Módulos:
@@ -494,7 +494,7 @@
       });
 
       window.addEventListener('resize', () => {
-        if (window.innerWidth > 900 && mainNav.classList.contains('is-open')) {
+        if (window.innerWidth > 980 && mainNav.classList.contains('is-open')) {
           setMobileMenu(false);
         }
       });
@@ -965,98 +965,332 @@
   }
 
   /* ========================================================================
-     9. FONDO PERSISTENTE INTERACTIVO (HALO RADIAL CON LERP FUERA DEL HERO)
+     9. FONDO ANIMADO INTERACTIVO GLOBAL (RED GEOMÉTRICA POLIGONAL EN CANVAS)
+     Visible en todas las secciones debajo del Hero; reacciona con lerp al mouse
      ======================================================================== */
-  function initGlobalSpotlight() {
-    const bgEl = document.getElementById('bg-architecture');
+  function initGlobalNetworkBackground() {
+    const canvas = document.getElementById('global-network-canvas');
     const heroSection = document.getElementById('inicio');
-    if (!bgEl || prefersReducedMotion) return;
+    if (!canvas) return;
 
-    // Desactivar seguimiento en dispositivos táctiles para cuidar rendimiento
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
     const hasFinePointer = window.matchMedia('(pointer: fine)').matches;
-    if (!hasFinePointer) return;
 
-    const LERP = 0.08;
+    let width = 0;
+    let height = 0;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let nodes = [];
     let rafId = null;
 
-    const state = {
-      targetX: window.innerWidth * 0.5,
-      targetY: window.innerHeight * 0.5,
-      x: window.innerWidth * 0.5,
-      y: window.innerHeight * 0.5,
-      targetOpacity: 0,
-      opacity: 0,
+    // Estado del puntero con interpolación lerp
+    const pointer = {
+      targetX: -9999,
+      targetY: -9999,
+      x: 0,
+      y: 0,
+      targetActive: 0,
+      active: 0,
+      lastClientX: -1,
       lastClientY: -1,
     };
 
-    function isPointerInsideHero(clientY) {
-      if (!heroSection || clientY < 0) return false;
-      const heroRect = heroSection.getBoundingClientRect();
-      return clientY >= heroRect.top && clientY <= heroRect.bottom;
+    const LERP = 0.085;
+    const LINK_DIST = 175;
+    const CURSOR_RADIUS = 230;
+    const CURSOR_LINK_RADIUS = 210;
+
+    function createNodes() {
+      const isCompact = width < 768;
+      const targetCount = isCompact
+        ? 26
+        : Math.max(46, Math.min(72, Math.floor((width * height) / 21000)));
+
+      const list = [];
+      for (let i = 0; i < targetCount; i++) {
+        const speed = isCompact ? 0.16 : 0.24;
+        const angle = (i * 2.399963 + Math.random() * 0.8) % (Math.PI * 2);
+        list.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: Math.cos(angle) * (speed * (0.55 + Math.random() * 0.75)),
+          vy: Math.sin(angle) * (speed * (0.55 + Math.random() * 0.75)),
+          ox: 0,
+          oy: 0,
+          radius: 1.5 + (i % 3) * 0.55,
+          isAqua: i % 3 === 0,
+          isGold: i % 9 === 0,
+          pulseOffset: Math.random() * Math.PI * 2,
+        });
+      }
+      return list;
     }
 
-    function startLoop() {
-      if (rafId !== null) return;
-      rafId = window.requestAnimationFrame(step);
-    }
+    function resize() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(width * dpr));
+      canvas.height = Math.max(1, Math.floor(height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    function step() {
-      state.x += (state.targetX - state.x) * LERP;
-      state.y += (state.targetY - state.y) * LERP;
-      state.opacity += (state.targetOpacity - state.opacity) * LERP;
-
-      bgEl.style.setProperty('--spot-x', `${state.x.toFixed(1)}px`);
-      bgEl.style.setProperty('--spot-y', `${state.y.toFixed(1)}px`);
-      bgEl.style.setProperty('--spot-opacity', state.opacity.toFixed(3));
-
-      const settled =
-        Math.abs(state.targetX - state.x) < 0.25 &&
-        Math.abs(state.targetY - state.y) < 0.25 &&
-        Math.abs(state.targetOpacity - state.opacity) < 0.004;
-
-      if (settled) {
-        bgEl.style.setProperty('--spot-opacity', state.targetOpacity.toFixed(3));
-        rafId = null;
-        return;
+      if (pointer.x === 0 && pointer.y === 0) {
+        pointer.x = width * 0.5;
+        pointer.y = height * 0.5;
+        pointer.targetX = pointer.x;
+        pointer.targetY = pointer.y;
       }
 
-      rafId = window.requestAnimationFrame(step);
+      nodes = createNodes();
+
+      if (prefersReducedMotion) {
+        render(0);
+      }
     }
 
-    window.addEventListener(
-      'mousemove',
-      (event) => {
-        state.targetX = event.clientX;
-        state.targetY = event.clientY;
-        state.lastClientY = event.clientY;
-        // Mantener el Hero con su propia animación intacta y activar el spotlight debajo del Hero
-        state.targetOpacity = isPointerInsideHero(event.clientY) ? 0 : 1;
-        startLoop();
-      },
-      { passive: true }
-    );
+    function isInsideHero(clientY) {
+      if (!heroSection || clientY < 0) return false;
+      const rect = heroSection.getBoundingClientRect();
+      return clientY >= rect.top && clientY <= rect.bottom;
+    }
 
-    window.addEventListener(
-      'scroll',
-      () => {
-        if (state.lastClientY < 0) return;
-        const nextOpacity = isPointerInsideHero(state.lastClientY) ? 0 : 1;
-        if (nextOpacity !== state.targetOpacity) {
-          state.targetOpacity = nextOpacity;
-          startLoop();
+    if (hasFinePointer && !prefersReducedMotion) {
+      window.addEventListener(
+        'mousemove',
+        (event) => {
+          pointer.lastClientX = event.clientX;
+          pointer.lastClientY = event.clientY;
+          pointer.targetX = event.clientX;
+          pointer.targetY = event.clientY;
+          pointer.targetActive = isInsideHero(event.clientY) ? 0 : 1;
+        },
+        { passive: true }
+      );
+
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (pointer.lastClientY < 0) return;
+          pointer.targetActive = isInsideHero(pointer.lastClientY) ? 0 : 1;
+        },
+        { passive: true }
+      );
+
+      document.addEventListener(
+        'mouseleave',
+        () => {
+          pointer.targetActive = 0;
+        },
+        { passive: true }
+      );
+    }
+
+    function render(now) {
+      ctx.clearRect(0, 0, width, height);
+
+      // Calcular límite inferior del Hero para mantener su espiral intacta y mostrar la red debajo
+      const heroBottom = heroSection ? heroSection.getBoundingClientRect().bottom : 0;
+      const clipTop = Math.max(0, Math.floor(heroBottom));
+
+      // Si el Hero cubre completamente el viewport, no hace falta dibujar detrás de él
+      if (clipTop >= height) return;
+
+      // Actualizar interpolación suave (lerp) del puntero
+      pointer.x += (pointer.targetX - pointer.x) * LERP;
+      pointer.y += (pointer.targetY - pointer.y) * LERP;
+      pointer.active += (pointer.targetActive - pointer.active) * LERP;
+
+      ctx.save();
+      if (clipTop > 0) {
+        ctx.beginPath();
+        ctx.rect(0, clipTop, width, height - clipTop);
+        ctx.clip();
+      }
+
+      // 1) Resplandor radial suave siguiendo al mouse (aqua -> turquesa de baja intrusión)
+      if (pointer.active > 0.01) {
+        const glowRadius = 330;
+        const glow = ctx.createRadialGradient(
+          pointer.x,
+          pointer.y,
+          0,
+          pointer.x,
+          pointer.y,
+          glowRadius
+        );
+        glow.addColorStop(0, `rgba(44, 234, 163, ${(0.12 * pointer.active).toFixed(4)})`);
+        glow.addColorStop(0.42, `rgba(0, 184, 217, ${(0.06 * pointer.active).toFixed(4)})`);
+        glow.addColorStop(1, 'rgba(8, 14, 26, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, clipTop, width, height - clipTop);
+      }
+
+      // 2) Actualizar posiciones flotantes + desplazamiento reactivo suave al puntero
+      const tSec = now * 0.001;
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        if (!prefersReducedMotion) {
+          n.x += n.vx;
+          n.y += n.vy;
+
+          if (n.x < -30) n.x = width + 30;
+          else if (n.x > width + 30) n.x = -30;
+          if (n.y < -30) n.y = height + 30;
+          else if (n.y > height + 30) n.y = -30;
         }
-      },
-      { passive: true }
-    );
 
-    document.addEventListener(
-      'mouseleave',
-      () => {
-        state.targetOpacity = 0;
-        startLoop();
-      },
-      { passive: true }
-    );
+        // Desplazamiento magnético sutil hacia el cursor (con retorno suave)
+        let targetOx = 0;
+        let targetOy = 0;
+        if (pointer.active > 0.01) {
+          const dx = pointer.x - n.x;
+          const dy = pointer.y - n.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 1 && dist < CURSOR_RADIUS) {
+            const pull = (1 - dist / CURSOR_RADIUS) * 14 * pointer.active;
+            targetOx = (dx / dist) * pull;
+            targetOy = (dy / dist) * pull;
+          }
+        }
+        n.ox += (targetOx - n.ox) * 0.1;
+        n.oy += (targetOy - n.oy) * 0.1;
+        n.rx = n.x + n.ox;
+        n.ry = n.y + n.oy;
+      }
+
+      // 3) Triángulos poligonales translúcidos sutiles y aristas de red
+      const len = nodes.length;
+      for (let i = 0; i < len; i++) {
+        const a = nodes[i];
+        const aCursorDist = pointer.active > 0.01 ? Math.hypot(a.rx - pointer.x, a.ry - pointer.y) : 9999;
+        const aNear = aCursorDist < CURSOR_RADIUS ? (1 - aCursorDist / CURSOR_RADIUS) * pointer.active : 0;
+
+        for (let j = i + 1; j < len; j++) {
+          const b = nodes[j];
+          const dx = a.rx - b.rx;
+          const dy = a.ry - b.ry;
+          const dist = Math.hypot(dx, dy);
+          if (dist > LINK_DIST) continue;
+
+          const edgeStrength = 1 - dist / LINK_DIST;
+          const bCursorDist =
+            pointer.active > 0.01 ? Math.hypot(b.rx - pointer.x, b.ry - pointer.y) : 9999;
+          const bNear =
+            bCursorDist < CURSOR_RADIUS ? (1 - bCursorDist / CURSOR_RADIUS) * pointer.active : 0;
+          const highlight = Math.max(aNear, bNear);
+
+          ctx.beginPath();
+          ctx.moveTo(a.rx, a.ry);
+          ctx.lineTo(b.rx, b.ry);
+
+          if (highlight > 0.04) {
+            const alpha = edgeStrength * (0.28 + highlight * 0.44);
+            ctx.strokeStyle =
+              (i + j) % 2 === 0
+                ? `rgba(44, 234, 163, ${alpha.toFixed(3)})`
+                : `rgba(0, 184, 217, ${alpha.toFixed(3)})`;
+            ctx.lineWidth = 0.9 + highlight * 0.65;
+          } else {
+            // Líneas arquitectónicas visibles en #1A2B47 realzado
+            ctx.strokeStyle = `rgba(38, 66, 108, ${(edgeStrength * 0.46).toFixed(3)})`;
+            ctx.lineWidth = 0.85;
+          }
+          ctx.stroke();
+
+          // Relleno poligonal triangular muy sutil para nodos muy cercanos cerca del cursor
+          if (highlight > 0.15 && dist < LINK_DIST * 0.72) {
+            for (let k = j + 1; k < len; k++) {
+              const c = nodes[k];
+              const dAC = Math.hypot(a.rx - c.rx, a.ry - c.ry);
+              const dBC = Math.hypot(b.rx - c.rx, b.ry - c.ry);
+              if (dAC < LINK_DIST * 0.78 && dBC < LINK_DIST * 0.78) {
+                ctx.beginPath();
+                ctx.moveTo(a.rx, a.ry);
+                ctx.lineTo(b.rx, b.ry);
+                ctx.lineTo(c.rx, c.ry);
+                ctx.closePath();
+                ctx.fillStyle = `rgba(44, 234, 163, ${(highlight * 0.032).toFixed(4)})`;
+                ctx.fill();
+                break;
+              }
+            }
+          }
+        }
+
+        // 4) Conexiones dinámicas directas entre el puntero y los nodos más cercanos
+        if (pointer.active > 0.02 && aCursorDist < CURSOR_LINK_RADIUS) {
+          const proximity = (1 - aCursorDist / CURSOR_LINK_RADIUS) * pointer.active;
+          ctx.beginPath();
+          ctx.moveTo(a.rx, a.ry);
+          ctx.lineTo(pointer.x, pointer.y);
+          ctx.strokeStyle = a.isAqua
+            ? `rgba(44, 234, 163, ${(proximity * 0.42).toFixed(3)})`
+            : `rgba(0, 184, 217, ${(proximity * 0.36).toFixed(3)})`;
+          ctx.lineWidth = 0.85 + proximity * 0.55;
+          ctx.stroke();
+        }
+      }
+
+      // 5) Nodos geométricos flotantes (destellos suaves en aqua, turquesa y oro)
+      for (let i = 0; i < len; i++) {
+        const n = nodes[i];
+        const dist = pointer.active > 0.01 ? Math.hypot(n.rx - pointer.x, n.ry - pointer.y) : 9999;
+        const near = dist < CURSOR_RADIUS ? (1 - dist / CURSOR_RADIUS) * pointer.active : 0;
+        const pulse = 0.72 + Math.sin(tSec * 1.4 + n.pulseOffset) * 0.28;
+        const r = n.radius + near * 1.5;
+
+        ctx.beginPath();
+        ctx.arc(n.rx, n.ry, r, 0, Math.PI * 2);
+
+        if (near > 0.05) {
+          ctx.fillStyle = n.isAqua
+            ? `rgba(44, 234, 163, ${(0.55 + near * 0.42).toFixed(3)})`
+            : `rgba(0, 184, 217, ${(0.5 + near * 0.42).toFixed(3)})`;
+        } else if (n.isGold) {
+          ctx.fillStyle = `rgba(212, 180, 106, ${(0.34 * pulse).toFixed(3)})`;
+        } else if (n.isAqua) {
+          ctx.fillStyle = `rgba(44, 234, 163, ${(0.34 * pulse).toFixed(3)})`;
+        } else {
+          ctx.fillStyle = `rgba(0, 184, 217, ${(0.3 * pulse).toFixed(3)})`;
+        }
+        ctx.fill();
+      }
+
+      // Transición suave en el borde superior justo al salir del Hero
+      if (clipTop > 0 && clipTop < height) {
+        const fadeH = 70;
+        const topFade = ctx.createLinearGradient(0, clipTop, 0, clipTop + fadeH);
+        topFade.addColorStop(0, 'rgba(8, 14, 26, 0.85)');
+        topFade.addColorStop(1, 'rgba(8, 14, 26, 0)');
+        ctx.fillStyle = topFade;
+        ctx.fillRect(0, clipTop, width, fadeH);
+      }
+
+      ctx.restore();
+    }
+
+    function loop(now) {
+      render(now);
+      rafId = window.requestAnimationFrame(loop);
+    }
+
+    // Pausar cuando la pestaña no está visible para ahorrar CPU/batería
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      } else if (!document.hidden && !prefersReducedMotion && rafId === null) {
+        rafId = window.requestAnimationFrame(loop);
+      }
+    });
+
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+
+    if (!prefersReducedMotion) {
+      rafId = window.requestAnimationFrame(loop);
+    }
   }
 
   /* ========================================================================
@@ -1086,7 +1320,7 @@
      ======================================================================== */
   document.addEventListener('DOMContentLoaded', () => {
     initHeroParametricCanvas();
-    initGlobalSpotlight();
+    initGlobalNetworkBackground();
     initNavigation();
     initBackToTop();
     initScrollReveal();
