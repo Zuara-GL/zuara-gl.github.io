@@ -135,25 +135,57 @@ button {
 }
 
 /* ==========================================================================
-   FONDO ARQUITECTÓNICO FIJO (RETÍCULA POLIGONAL SUTIL)
+   FONDO ARQUITECTÓNICO FIJO (RETÍCULA POLIGONAL + SPOTLIGHT INTERACTIVO)
    ========================================================================== */
 
 .bg-architecture {
+  --spot-x: 50vw;
+  --spot-y: 50vh;
+  --spot-opacity: 0;
+
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
   overflow: hidden;
   background:
-    radial-gradient(ellipse 70% 50% at 15% 8%, rgba(44, 234, 163, 0.06), transparent 65%),
-    radial-gradient(ellipse 60% 45% at 85% 22%, rgba(0, 184, 217, 0.06), transparent 65%),
+    radial-gradient(ellipse 70% 50% at 15% 8%, rgba(44, 234, 163, 0.05), transparent 65%),
+    radial-gradient(ellipse 60% 45% at 85% 22%, rgba(0, 184, 217, 0.05), transparent 65%),
     var(--bg-main);
 }
 
 .bg-architecture__svg {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   opacity: 0.42;
+}
+
+/* Retícula iluminada suavemente cerca del puntero */
+.bg-architecture__svg-lit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: calc(var(--spot-opacity) * 0.42);
+  mask-image: radial-gradient(340px circle at var(--spot-x) var(--spot-y), rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.35) 45%, transparent 75%);
+  -webkit-mask-image: radial-gradient(340px circle at var(--spot-x) var(--spot-y), rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.35) 45%, transparent 75%);
+  will-change: opacity;
+}
+
+/* Halo radial difuminado de bajo contraste (no altera textos ni PNG transparentes) */
+.bg-architecture__spotlight {
+  position: absolute;
+  inset: 0;
+  opacity: var(--spot-opacity);
+  background: radial-gradient(
+    520px circle at var(--spot-x) var(--spot-y),
+    rgba(44, 234, 163, 0.055) 0%,
+    rgba(0, 184, 217, 0.03) 38%,
+    transparent 72%
+  );
+  will-change: opacity;
 }
 
 .bg-architecture__vignette {
@@ -1513,14 +1545,76 @@ button {
 }
 
 /* ==========================================================================
-   LIGHTBOX MODAL (CON ZOOM INTERACTIVO)
+   BOTÓN PERSISTENTE FLOTANTE "VOLVER ARRIBA" (BACK TO TOP)
+   ========================================================================== */
+
+.back-to-top {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 900;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(15, 25, 45, 0.82);
+  border: 1px solid var(--grid-line);
+  color: var(--text-main);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px) scale(0.94);
+  pointer-events: none;
+  transition:
+    opacity var(--transition-base),
+    transform var(--transition-base),
+    visibility var(--transition-base),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    box-shadow var(--transition-base),
+    background-color var(--transition-fast);
+}
+
+.back-to-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.back-to-top:hover {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+  background: rgba(15, 25, 45, 0.94);
+  transform: translateY(-3px) scale(1.03);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5), 0 0 18px rgba(44, 234, 163, 0.28);
+}
+
+.back-to-top:active {
+  transform: translateY(0) scale(0.98);
+}
+
+body.is-lightbox-open .back-to-top,
+body.is-nav-open .back-to-top {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   LIGHTBOX MODAL (CON ZOOM INTERACTIVO Y PANNING EN MÓVILES)
    ========================================================================== */
 
 .lightbox {
+  --lightbox-bar-h: 60px;
+
   position: fixed;
   inset: 0;
   z-index: 1500;
-  display: grid;
+  display: block;
   opacity: 0;
   transition: opacity 240ms var(--ease-out);
 }
@@ -1534,38 +1628,44 @@ button {
 }
 
 .lightbox__backdrop {
-  position: absolute;
+  position: fixed;
   inset: 0;
-  background: rgba(4, 8, 16, 0.92);
+  background: rgba(4, 8, 16, 0.93);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
 
 .lightbox__chrome {
-  position: relative;
+  position: fixed;
+  inset: 0;
   z-index: 1;
-  display: grid;
-  grid-template-rows: auto 1fr;
-  height: 100vh;
-  height: 100dvh;
   pointer-events: none;
 }
 
+/* Barra superior fija para que nunca se superponga ni bloquee el desplazamiento */
 .lightbox__top {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  min-height: var(--lightbox-bar-h);
   pointer-events: auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 0.9rem 1.25rem;
-  border-bottom: 1px solid rgba(26, 43, 71, 0.7);
-  background: rgba(8, 14, 26, 0.8);
+  gap: 0.85rem;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid rgba(26, 43, 71, 0.78);
+  background: rgba(8, 14, 26, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .lightbox__meta {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
+  gap: 0.75rem;
   min-width: 0;
 }
 
@@ -1580,7 +1680,7 @@ button {
 
 .lightbox__caption {
   margin: 0;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   color: var(--text-main);
   white-space: nowrap;
   overflow: hidden;
@@ -1595,77 +1695,110 @@ button {
 }
 
 .lightbox__btn {
-  width: 40px;
+  min-width: 40px;
   height: 40px;
   border-radius: var(--radius-sm);
-  display: grid;
-  place-items: center;
-  background: rgba(15, 25, 45, 0.85);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  background: rgba(15, 25, 45, 0.88);
   border: 1px solid var(--grid-line);
   color: var(--text-main);
   transition: all var(--transition-fast);
+}
+
+.lightbox__btn--zoom {
+  padding: 0 0.85rem;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.lightbox__btn--zoom .icon-zoom-out {
+  display: none;
+}
+
+.lightbox.is-zoomed .lightbox__btn--zoom .icon-zoom-in {
+  display: none;
+}
+
+.lightbox.is-zoomed .lightbox__btn--zoom .icon-zoom-out {
+  display: block;
 }
 
 .lightbox__btn:hover,
 .lightbox__btn[aria-pressed='true'] {
   border-color: var(--accent-primary);
   color: var(--accent-primary);
-  background: rgba(44, 234, 163, 0.12);
+  background: rgba(44, 234, 163, 0.14);
 }
 
+/* Escenario debajo de la barra superior fija */
 .lightbox__stage {
-  position: relative;
+  position: fixed;
+  top: var(--lightbox-bar-h);
+  left: 0;
+  right: 0;
+  bottom: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 0;
-  padding: 1.25rem 4rem;
+  overflow: hidden;
+  pointer-events: none;
 }
 
+/* Contenedor interno desplazable con soporte táctil nativo */
 .lightbox__viewport {
   pointer-events: auto;
-  max-width: 100%;
-  max-height: 100%;
+  width: 100%;
+  height: 100%;
   overflow: auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-sm);
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y pinch-zoom;
+  display: grid;
+  place-items: center;
+  padding: 1rem 3.75rem;
 }
 
+/* Vista inicial ajustada: siempre completa sin recortar */
 .lightbox__img {
-  max-width: 100%;
-  max-height: calc(100dvh - 115px);
+  max-width: 95vw;
+  max-height: 85dvh;
   width: auto;
   height: auto;
   object-fit: contain;
   border-radius: var(--radius-sm);
   cursor: zoom-in;
-  transition: transform 280ms var(--ease-out);
-  transform-origin: center center;
+  touch-action: pan-x pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
+/* Vista ampliada: bloque desplazable horizontal y verticalmente desde el borde izquierdo */
 .lightbox.is-zoomed .lightbox__viewport {
-  align-items: flex-start;
-  justify-content: flex-start;
-  width: 100%;
-  height: 100%;
+  display: block;
+  padding: 1rem;
 }
 
 .lightbox.is-zoomed .lightbox__img {
+  display: block;
   max-width: none;
   max-height: none;
   width: min(175vw, 2200px);
+  height: auto;
   cursor: zoom-out;
-  margin: auto;
+  margin: 0 auto;
 }
 
 .lightbox__nav {
   pointer-events: auto;
-  position: absolute;
-  top: 50%;
+  position: fixed;
+  top: calc(50% + var(--lightbox-bar-h) / 2);
   transform: translateY(-50%);
-  z-index: 3;
+  z-index: 6;
   width: 46px;
   height: 46px;
   border-radius: 50%;
@@ -1861,14 +1994,31 @@ button {
     font-size: clamp(0.9rem, 3.8vw, 1.05rem);
   }
 
-  .lightbox__stage {
-    padding: 0.75rem;
+  .lightbox__viewport {
+    padding: 0.75rem 0.5rem;
+  }
+
+  /* En móviles: ancho amplio y legible para imágenes 16:9 (Branding y ComfyUI) con desplazamiento suave */
+  .lightbox.is-zoomed .lightbox__img {
+    width: 220%;
+    max-width: none;
+    margin: 0;
+  }
+
+  .lightbox.is-zoomed .lightbox__img.is-landscape {
+    width: max(240vw, 960px);
   }
 
   .lightbox__nav {
     width: 38px;
     height: 38px;
-    background: rgba(8, 14, 26, 0.78);
+    background: rgba(8, 14, 26, 0.82);
+  }
+
+  /* Evitar que las flechas estorben el panning horizontal en modo ampliado en móvil */
+  .lightbox.is-zoomed .lightbox__nav {
+    opacity: 0;
+    pointer-events: none;
   }
 
   .lightbox__nav--prev {
@@ -1877,6 +2027,13 @@ button {
 
   .lightbox__nav--next {
     right: 0.5rem;
+  }
+
+  .back-to-top {
+    bottom: 20px;
+    right: 20px;
+    width: 44px;
+    height: 44px;
   }
 }
 
