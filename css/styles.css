@@ -1,5 +1,5 @@
 /* ==========================================================================
-   PORTAFOLIO — GERARDO LOPEZ ARAUZ
+   PORTAFOLIO — GERARDO LÓPEZ ARAUZ
    Estética: Futurista formal (iluminación tecnológica Zonnan + retícula arquitectónica)
    ========================================================================== */
 
@@ -60,7 +60,7 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background-color: var(--bg-main);
+  background-color: transparent;
   color: var(--text-main);
   font-family: var(--font-body);
   font-weight: 400;
@@ -69,6 +69,12 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+}
+
+main {
+  position: relative;
+  z-index: 1;
+  background: transparent;
 }
 
 body.is-lightbox-open,
@@ -135,17 +141,13 @@ button {
 }
 
 /* ==========================================================================
-   FONDO ARQUITECTÓNICO FIJO (RETÍCULA POLIGONAL + SPOTLIGHT INTERACTIVO)
+   FONDO ARQUITECTÓNICO FIJO (RETÍCULA + RED GEOMÉTRICA POLIGONAL INTERACTIVA)
    ========================================================================== */
 
 .bg-architecture {
-  --spot-x: 50vw;
-  --spot-y: 50vh;
-  --spot-opacity: 0;
-
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
   pointer-events: none;
   overflow: hidden;
   background:
@@ -159,39 +161,16 @@ button {
   inset: 0;
   width: 100%;
   height: 100%;
-  opacity: 0.42;
+  opacity: 0.34;
 }
 
-/* Retícula iluminada suavemente cerca del puntero */
-.bg-architecture__svg-lit {
+.bg-architecture__canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  opacity: calc(var(--spot-opacity) * 0.42);
-  mask-image: radial-gradient(340px circle at var(--spot-x) var(--spot-y), rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.35) 45%, transparent 75%);
-  -webkit-mask-image: radial-gradient(340px circle at var(--spot-x) var(--spot-y), rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.35) 45%, transparent 75%);
-  will-change: opacity;
-}
-
-/* Halo radial difuminado de bajo contraste (no altera textos ni PNG transparentes) */
-.bg-architecture__spotlight {
-  position: absolute;
-  inset: 0;
-  opacity: var(--spot-opacity);
-  background: radial-gradient(
-    520px circle at var(--spot-x) var(--spot-y),
-    rgba(44, 234, 163, 0.055) 0%,
-    rgba(0, 184, 217, 0.03) 38%,
-    transparent 72%
-  );
-  will-change: opacity;
-}
-
-.bg-architecture__vignette {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 50% 35%, transparent 25%, rgba(8, 14, 26, 0.72) 100%);
+  display: block;
+  pointer-events: none;
 }
 
 /* ==========================================================================
@@ -264,30 +243,32 @@ button {
 .brand__name {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 0.98rem;
+  font-size: clamp(0.84rem, 1.3vw, 0.98rem);
   letter-spacing: 0.01em;
   color: var(--text-main);
+  white-space: nowrap;
 }
 
 .brand__role {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 400;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--accent-gold);
+  white-space: nowrap;
 }
 
 /* Enlaces de navegación */
 .main-nav {
   display: flex;
   align-items: center;
-  gap: 1.75rem;
+  gap: 1.25rem;
 }
 
 .nav-list {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.25rem;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -297,11 +278,12 @@ button {
   position: relative;
   display: inline-flex;
   align-items: center;
-  padding: 0.45rem 0.75rem;
-  font-size: 0.9rem;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.89rem;
   font-weight: 400;
   color: var(--text-muted);
   border-radius: var(--radius-sm);
+  white-space: nowrap;
   transition: color var(--transition-fast), background-color var(--transition-fast);
 }
 
@@ -684,6 +666,8 @@ button {
 
 .section {
   position: relative;
+  z-index: 1;
+  background: transparent;
   padding: clamp(4.25rem, 8vw, 6.75rem) 0;
 }
 
@@ -1492,9 +1476,13 @@ button {
 
 /* Pie de página */
 .site-footer {
+  position: relative;
+  z-index: 1;
   border-top: 1px solid rgba(26, 43, 71, 0.72);
   padding: 2rem 0 2.5rem;
-  background: rgba(6, 10, 19, 0.75);
+  background: rgba(6, 10, 19, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
 .footer-inner {
@@ -1863,7 +1851,7 @@ body.is-nav-open .back-to-top {
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 980px) {
   .nav-toggle {
     display: flex;
   }
