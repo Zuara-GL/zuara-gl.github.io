@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gerardo Lopez Arauz — Licenciado en Diseño Digital (Full stack)</title>
-  <meta name="description" content="Portafolio personal de Gerardo Lopez Arauz, Licenciado en Diseño Digital (Full stack): branding, edición y motion graphics, flujos con IA en ComfyUI, ilustración, diseño vectorial y fotografía.">
+  <title>Gerardo López Arauz — Licenciado en Diseño Digital (Full stack)</title>
+  <meta name="description" content="Portafolio personal de Gerardo López Arauz, Licenciado en Diseño Digital (Full stack): branding, edición y motion graphics, flujos con IA en ComfyUI, ilustración, diseño vectorial y fotografía.">
   <meta name="theme-color" content="#080E1A">
 
   <!-- Open Graph / Compartir -->
-  <meta property="og:title" content="Gerardo Lopez Arauz — Portafolio de Diseño Digital">
+  <meta property="og:title" content="Gerardo López Arauz — Portafolio de Diseño Digital">
   <meta property="og:description" content="Identidad visual, motion graphics, IA generativa con ComfyUI, ilustración, diseño vectorial y fotografía.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="assets/img/perfil/perfil.jpeg">
@@ -28,7 +28,7 @@
   <!-- Enlace de accesibilidad para saltar al contenido principal -->
   <a href="#inicio" class="skip-link">Saltar al contenido principal</a>
 
-  <!-- Retícula geométrica/poligonal fija de fondo (SVG inline de baja opacidad + spotlight interactivo) -->
+  <!-- Fondo global persistente: retícula arquitectónica + red poligonal interactiva -->
   <div class="bg-architecture" id="bg-architecture" aria-hidden="true">
     <svg class="bg-architecture__svg" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
       <defs>
@@ -44,23 +44,11 @@
           <circle cx="0" cy="0" r="1.5" fill="#2CEAA3" fill-opacity="0.28"/>
           <circle cx="60" cy="60" r="1.2" fill="#D4B46A" fill-opacity="0.28"/>
         </pattern>
-        <!-- Capa iluminada de la retícula revelada suavemente por el halo del cursor -->
-        <pattern id="zonai-grid-lit" width="120" height="120" patternUnits="userSpaceOnUse">
-          <path d="M 120 0 L 0 0 0 120" fill="none" stroke="#00B8D9" stroke-width="1"/>
-          <polygon points="60,44 76,60 60,76 44,60" fill="none" stroke="#2CEAA3" stroke-width="0.9"/>
-          <circle cx="0" cy="0" r="1.8" fill="#2CEAA3" fill-opacity="0.8"/>
-          <circle cx="60" cy="60" r="1.5" fill="#00B8D9" fill-opacity="0.75"/>
-        </pattern>
       </defs>
       <rect width="100%" height="100%" fill="url(#zonai-grid)"/>
     </svg>
-    <!-- Retícula reactiva revelada únicamente alrededor del puntero -->
-    <svg class="bg-architecture__svg-lit" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
-      <rect width="100%" height="100%" fill="url(#zonai-grid-lit)"/>
-    </svg>
-    <!-- Halo radial difuminado aqua/turquesa de baja opacidad -->
-    <div class="bg-architecture__spotlight"></div>
-    <div class="bg-architecture__vignette"></div>
+    <!-- Red geométrica poligonal animada e interactiva (secciones debajo del Hero) -->
+    <canvas id="global-network-canvas" class="bg-architecture__canvas"></canvas>
   </div>
 
   <!-- =====================================================================
@@ -68,7 +56,7 @@
        ===================================================================== -->
   <header class="site-header" id="site-header">
     <div class="container header-inner">
-      <a href="#inicio" class="brand" aria-label="Gerardo Lopez Arauz — Inicio">
+      <a href="#inicio" class="brand" aria-label="Gerardo López Arauz — Inicio">
         <span class="brand__mark" aria-hidden="true">
           <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
             <polygon points="18,2 32,10 32,26 18,34 4,26 4,10" stroke="url(#brand-grad)" stroke-width="1.6"/>
@@ -83,7 +71,7 @@
           </svg>
         </span>
         <span class="brand__text">
-          <span class="brand__name">Gerardo Lopez</span>
+          <span class="brand__name">Gerardo López Arauz</span>
           <span class="brand__role">Diseño Digital</span>
         </span>
       </a>
@@ -146,7 +134,7 @@
               <div class="hero__avatar-orbit" aria-hidden="true"></div>
               <img
                 src="assets/img/perfil/perfil.jpeg"
-                alt="Retrato profesional de Gerardo Lopez Arauz"
+                alt="Retrato profesional de Gerardo López Arauz"
                 width="320"
                 height="320"
                 class="hero__avatar-img"
@@ -163,7 +151,7 @@
               <span>PORTAFOLIO PROFESIONAL</span>
             </div>
 
-            <h1 id="hero-title" class="hero__title">Gerardo Lopez Arauz</h1>
+            <h1 id="hero-title" class="hero__title">Gerardo López Arauz</h1>
 
             <p class="hero__subtitle">Licenciado en Diseño Digital (Full stack)</p>
 
@@ -617,7 +605,7 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <div class="footer-brand">
-        <span class="footer-brand__name">Gerardo Lopez Arauz</span>
+        <span class="footer-brand__name">Gerardo López Arauz</span>
         <span class="footer-brand__sep" aria-hidden="true">/</span>
         <span class="footer-brand__sub">Licenciado en Diseño Digital (Full stack)</span>
       </div>
