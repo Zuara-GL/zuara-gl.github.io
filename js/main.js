@@ -642,7 +642,7 @@
   }
 
   /* ========================================================================
-     6. LIGHTBOX MODAL UNIVERSAL (CON ZOOM + NAVEGACIÓN)
+     6. LIGHTBOX MODAL UNIVERSAL (CON ZOOM, PANNING MÓVIL Y NAVEGACIÓN)
      ======================================================================== */
   function createLightboxController() {
     const modal = document.getElementById('lightbox');
@@ -650,6 +650,7 @@
     const captionEl = document.getElementById('lightbox-caption');
     const counterEl = document.getElementById('lightbox-counter');
     const zoomBtn = document.getElementById('lightbox-zoom');
+    const zoomLabel = document.getElementById('lightbox-zoom-label');
     const prevBtn = document.getElementById('lightbox-prev');
     const nextBtn = document.getElementById('lightbox-next');
     const closeBtn = document.getElementById('lightbox-close');
@@ -664,13 +665,28 @@
       return { open: () => {}, bindStaticTriggers: () => {} };
     }
 
+    function updateOrientationClass() {
+      if (!imgEl.naturalWidth || !imgEl.naturalHeight) return;
+      const isLandscape = imgEl.naturalWidth / imgEl.naturalHeight >= 1.3;
+      imgEl.classList.toggle('is-landscape', isLandscape);
+    }
+
+    imgEl.addEventListener('load', updateOrientationClass);
+
     function setZoom(zoomed) {
       isZoomed = zoomed;
       modal.classList.toggle('is-zoomed', isZoomed);
       if (zoomBtn) {
         zoomBtn.setAttribute('aria-pressed', String(isZoomed));
+        zoomBtn.setAttribute(
+          'aria-label',
+          isZoomed ? 'Ajustar imagen a la pantalla' : 'Ampliar imagen'
+        );
       }
-      if (viewport && !isZoomed) {
+      if (zoomLabel) {
+        zoomLabel.textContent = isZoomed ? 'Ajustar' : 'Ampliar';
+      }
+      if (viewport) {
         viewport.scrollTop = 0;
         viewport.scrollLeft = 0;
       }
@@ -681,8 +697,12 @@
       if (!current) return;
 
       setZoom(false);
+      imgEl.classList.remove('is-landscape');
       imgEl.src = encodeURI(current.src);
       imgEl.alt = current.alt || current.title || '';
+      if (imgEl.complete && imgEl.naturalWidth) {
+        updateOrientationClass();
+      }
       if (captionEl) captionEl.textContent = current.caption || current.title || '';
 
       const hasGalleryNav = items.length > 1;
@@ -729,10 +749,17 @@
       renderSlide();
     }
 
-    // Eventos de cierre (X o clic fuera)
+    // Eventos de cierre (botón X o clic en el fondo oscuro)
     modal.querySelectorAll('[data-lightbox-close]').forEach((el) => {
       el.addEventListener('click', close);
     });
+    if (viewport) {
+      viewport.addEventListener('click', (event) => {
+        if (event.target === viewport) {
+          close();
+        }
+      });
+    }
 
     // Zoom en botón o clic sobre la imagen
     if (zoomBtn) {
@@ -938,11 +965,130 @@
   }
 
   /* ========================================================================
+     9. FONDO PERSISTENTE INTERACTIVO (HALO RADIAL CON LERP FUERA DEL HERO)
+     ======================================================================== */
+  function initGlobalSpotlight() {
+    const bgEl = document.getElementById('bg-architecture');
+    const heroSection = document.getElementById('inicio');
+    if (!bgEl || prefersReducedMotion) return;
+
+    // Desactivar seguimiento en dispositivos táctiles para cuidar rendimiento
+    const hasFinePointer = window.matchMedia('(pointer: fine)').matches;
+    if (!hasFinePointer) return;
+
+    const LERP = 0.08;
+    let rafId = null;
+
+    const state = {
+      targetX: window.innerWidth * 0.5,
+      targetY: window.innerHeight * 0.5,
+      x: window.innerWidth * 0.5,
+      y: window.innerHeight * 0.5,
+      targetOpacity: 0,
+      opacity: 0,
+      lastClientY: -1,
+    };
+
+    function isPointerInsideHero(clientY) {
+      if (!heroSection || clientY < 0) return false;
+      const heroRect = heroSection.getBoundingClientRect();
+      return clientY >= heroRect.top && clientY <= heroRect.bottom;
+    }
+
+    function startLoop() {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(step);
+    }
+
+    function step() {
+      state.x += (state.targetX - state.x) * LERP;
+      state.y += (state.targetY - state.y) * LERP;
+      state.opacity += (state.targetOpacity - state.opacity) * LERP;
+
+      bgEl.style.setProperty('--spot-x', `${state.x.toFixed(1)}px`);
+      bgEl.style.setProperty('--spot-y', `${state.y.toFixed(1)}px`);
+      bgEl.style.setProperty('--spot-opacity', state.opacity.toFixed(3));
+
+      const settled =
+        Math.abs(state.targetX - state.x) < 0.25 &&
+        Math.abs(state.targetY - state.y) < 0.25 &&
+        Math.abs(state.targetOpacity - state.opacity) < 0.004;
+
+      if (settled) {
+        bgEl.style.setProperty('--spot-opacity', state.targetOpacity.toFixed(3));
+        rafId = null;
+        return;
+      }
+
+      rafId = window.requestAnimationFrame(step);
+    }
+
+    window.addEventListener(
+      'mousemove',
+      (event) => {
+        state.targetX = event.clientX;
+        state.targetY = event.clientY;
+        state.lastClientY = event.clientY;
+        // Mantener el Hero con su propia animación intacta y activar el spotlight debajo del Hero
+        state.targetOpacity = isPointerInsideHero(event.clientY) ? 0 : 1;
+        startLoop();
+      },
+      { passive: true }
+    );
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (state.lastClientY < 0) return;
+        const nextOpacity = isPointerInsideHero(state.lastClientY) ? 0 : 1;
+        if (nextOpacity !== state.targetOpacity) {
+          state.targetOpacity = nextOpacity;
+          startLoop();
+        }
+      },
+      { passive: true }
+    );
+
+    document.addEventListener(
+      'mouseleave',
+      () => {
+        state.targetOpacity = 0;
+        startLoop();
+      },
+      { passive: true }
+    );
+  }
+
+  /* ========================================================================
+     10. BOTÓN FLOTANTE "VOLVER ARRIBA" (BACK TO TOP)
+     ======================================================================== */
+  function initBackToTop() {
+    const btn = document.getElementById('back-to-top');
+    if (!btn) return;
+
+    function updateVisibility() {
+      btn.classList.toggle('is-visible', window.scrollY > 400);
+    }
+
+    updateVisibility();
+    window.addEventListener('scroll', updateVisibility, { passive: true });
+
+    btn.addEventListener('click', () => {
+      window.scrollTo({
+        top: 0,
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      });
+    });
+  }
+
+  /* ========================================================================
      INICIALIZACIÓN GLOBAL
      ======================================================================== */
   document.addEventListener('DOMContentLoaded', () => {
     initHeroParametricCanvas();
+    initGlobalSpotlight();
     initNavigation();
+    initBackToTop();
     initScrollReveal();
     initBeforeAfterSlider();
 
